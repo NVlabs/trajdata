@@ -296,8 +296,8 @@ class WaymoDataset(RawDataset):
             "heading",
         ] + extent_cols
 
-        # Removing agents with only one detection.
-        all_agent_data_df.drop(index=agents_to_remove, inplace=True)
+        # Agents without valid rows were already removed by the mask.
+        all_agent_data_df.drop(index=agents_to_remove, inplace=True, errors="ignore")
 
         # Changing the agent_id dtype to str
         all_agent_data_df.reset_index(inplace=True)
