@@ -91,6 +91,23 @@ For a more comprehensive example, please see `examples/batch_example.py`.
 
 For more information on all of the possible `UnifiedDataset` constructor arguments, please see `src/trajdata/dataset.py`.
 
+### Scene agents and agent-centric neighbors
+
+A dataset with `centric="scene"` collates into a `SceneBatch`. Use `num_agents` to select the valid agent slots for each scene. The resulting trajectories cover the agents retained by the dataset's filters and limits.
+
+```py
+# scene_batch is a SceneBatch from the data loader.
+scene_index = 0
+num_agents = scene_batch.num_agents[scene_index].item()
+agent_names = scene_batch.agent_names[scene_index][:num_agents]
+agent_histories = scene_batch.agent_hist[scene_index, :num_agents]
+agent_futures = scene_batch.agent_fut[scene_index, :num_agents]
+```
+
+See [the scene batch example](examples/scene_batch_example.py) for the data loader setup. Leave the scene's agent cap unset and use the default unbounded interaction distances if you want all agents that meet the dataset's type and trajectory-length requirements.
+
+`convert_to_agent_batch()` produces one focal-agent row for each agent in the input scene element. `AgentBatch.neigh_hist` has shape `(focal agents, max neighbors, history steps, state dimensions)`. The second dimension is the padded neighbor capacity across the batch. Each focal agent is excluded from its own neighbors. Type filters, interaction distances, and `max_neighbor_num` can reduce the count further. Use `agent_batch.num_neigh[i]` to find the valid neighbor slots in row `i`. Use `agent_batch.agent_name`, `agent_batch.agent_hist`, and `agent_batch.agent_fut` to access the focal agents and their trajectories.
+
 ## Supported Datasets
 Currently, the dataloader supports interfacing with the following datasets:
 

@@ -115,14 +115,16 @@ def convert_to_agent_batch(
     pad_format: str = "outside",
 ) -> AgentBatch:
     """
-    Converts a SceneBatchElement into a AgentBatch consisting of
-    AgentBatchElements for all agents present at the given scene at the given
-    time step.
+    Convert a scene element into one focal-agent row per name in its agent list.
+
+    Each row contains the focal agent's own trajectory and a separate list of
+    nearby agents. The neighbor dimension is padded to the largest count in
+    this batch. Use `num_neigh` to determine each row's valid neighbor count.
 
     Args:
         scene_batch_element (SceneBatchElement): element to process
-        only_types (Optional[List[AgentType]], optional): AgentsTypes to consider. Defaults to None.
-        no_types (Optional[List[AgentType]], optional): AgentTypes to ignore. Defaults to None.
+        only_types (Optional[List[AgentType]], optional): Agent types to consider. Defaults to None.
+        no_types (Optional[List[AgentType]], optional): Agent types to ignore. Defaults to None.
         agent_interaction_distances (_type_, optional): Distance threshold for interaction. Defaults to defaultdict(lambda: np.inf).
         incl_map (bool, optional): Whether to include map info. Defaults to False.
         map_params (Optional[Dict[str, Any]], optional): Map params. Defaults to None.
@@ -132,7 +134,10 @@ def convert_to_agent_batch(
         pad_format (str, optional): Pad format when collating agent trajectories. Defaults to "outside".
 
     Returns:
-        AgentBatch: batch of AgentBatchElements corresponding to all agents in the SceneBatchElement
+        AgentBatch: One row for each agent in the input element. Neighbor histories
+        are stored separately from the focal histories in `agent_hist`.
+
+    The type filters must retain all focal agents named in the input element.
     """
     data_idx = scene_batch_element.data_index
     cache = scene_batch_element.cache
