@@ -173,7 +173,7 @@ class SceneBatch:
     agent_fut_len: Tensor
     robot_fut: Optional[StateTensor]
     robot_fut_len: Optional[Tensor]
-    map_names: Optional[Tensor]
+    map_names: Optional[List[str]]
     maps: Optional[Tensor]
     maps_resolution: Optional[Tensor]
     vector_maps: Optional[List[VectorMap]]
@@ -284,7 +284,7 @@ class SceneBatch:
 
     def to_agent_batch(self, agent_inds: torch.Tensor) -> AgentBatch:
         """
-        Converts SeceneBatch to AgentBatch for agents defined by `agent_inds`.
+        Converts SceneBatch to AgentBatch for agents defined by `agent_inds`.
 
         self.extras will be simply copied over, any custom conversion must be
         implemented externally.
@@ -308,13 +308,12 @@ class SceneBatch:
             if xlist is not None
             else None
         )
-        index_neighbors = lambda x: x[others_mask].reshape(
-            [
-                batch_size,
-                num_agents - 1,
-            ]
-            + list(x.shape[2:])
-        )
+
+        def index_neighbors(x: Tensor) -> Tensor:
+            neighbors = x[others_mask].reshape(batch_size, num_agents - 1, *x.shape[2:])
+            if isinstance(x, StateTensor):
+                return neighbors.as_subclass(type(x))
+            return neighbors
 
         return AgentBatch(
             data_idx=self.data_idx,
@@ -339,9 +338,9 @@ class SceneBatch:
             neigh_fut_len=index_neighbors(self.agent_fut_len),
             robot_fut=self.robot_fut,
             robot_fut_len=self.robot_fut_len,
-            map_names=index_agent_list(self.map_names),
+            map_names=self.map_names,
             maps=index_agent(self.maps),
-            vector_maps=index_agent(self.vector_maps),
+            vector_maps=self.vector_maps,
             maps_resolution=index_agent(self.maps_resolution),
             rasters_from_world_tf=index_agent(self.rasters_from_world_tf),
             agents_from_world_tf=self.centered_agent_from_world_tf,
