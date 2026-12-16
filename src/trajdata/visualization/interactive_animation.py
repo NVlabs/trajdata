@@ -453,8 +453,8 @@ def animate_agent_batch_interactive(
         images = []
 
         chrome_options = webdriver.ChromeOptions()
-        chrome_options.headless = True
-        driver = webdriver.Chrome(chrome_options=chrome_options)
+        chrome_options.add_argument("--headless")
+        driver = webdriver.Chrome(options=chrome_options)
 
         n_frames = render_range_slider.value[1] - render_range_slider.value[0] + 1
         for frame_index in trange(n_frames, desc="Rendering Video"):
