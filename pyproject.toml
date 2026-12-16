@@ -30,6 +30,7 @@ dependencies = [
     "kornia>=0.6.4",
     "seaborn>=0.12",
     "bokeh>=3.0.3",
+    "selenium>=4.6",
     "geopandas>=0.13.2",
     "protobuf==3.19.4",
     "scipy>=1.9.0",
