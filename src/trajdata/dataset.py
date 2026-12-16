@@ -115,6 +115,8 @@ class UnifiedDataset(Dataset):
             Callable[..., Union[AgentBatchElement, SceneBatchElement]]
         ] = (),
         rank: int = 0,
+        *,
+        scene_names: Optional[List[str]] = None,
     ) -> None:
         """Instantiates a PyTorch Dataset object which aggregates data
         from multiple trajectory forecasting datasets.
@@ -155,11 +157,13 @@ class UnifiedDataset(Dataset):
             extras (Dict[str, Callable[..., np.ndarray]], optional): Adds extra data to each batch element. Each Callable must take as input a filled {Agent,Scene}BatchElement and return an ndarray which will subsequently be added to the batch element's `extra` dict.
             transforms (Iterable[Callable], optional): Allows for custom modifications of batch elements. Each Callable must take in a filled {Agent,Scene}BatchElement and return a {Agent,Scene}BatchElement.
             rank (int, optional): Proccess rank when using torch DistributedDataParallel for multi-GPU training. Only the rank 0 process will be used for caching.
+            scene_names (Optional[List[str]], optional): Exact scene names to keep before trajectory preprocessing and caching. Applies in addition to the dataset tags and scene description filter. Defaults to None, which keeps all otherwise matching scenes. Raises ValueError if the filter does not match any scenes.
         """
         self.desired_data: List[str] = desired_data
         self.scene_description_contains: Optional[
             List[str]
         ] = scene_description_contains
+        self.scene_names = None if scene_names is None else frozenset(scene_names)
         self.centric: str = centric
         self.desired_dt: float = desired_dt
 
@@ -343,6 +347,9 @@ class UnifiedDataset(Dataset):
 
                 all_scenes_list += scenes_list
 
+        if self.scene_names is not None and not all_scenes_list:
+            raise ValueError("No scenes matched the requested scene_names.")
+
         # List of cached scene paths.
         scene_paths: List[Path] = self._preprocess_scene_data(
             all_scenes_list, num_workers
@@ -470,6 +477,8 @@ class UnifiedDataset(Dataset):
             else None,
             "ego_only": self.ego_only,
         }
+        if self.scene_names is not None:
+            impactful_args["scene_names"] = tuple(sorted(self.scene_names))
         index_hash: str = py_utils.hash_dict(impactful_args)
         index_cache_path: Path = self.cache_path / "data_indexes" / index_hash
 
@@ -885,6 +894,10 @@ class UnifiedDataset(Dataset):
                     self.rebuild_cache,
                 )
 
+        if self.scene_names is not None:
+            scenes_list = [
+                scene for scene in scenes_list if scene.name in self.scene_names
+            ]
         return scenes_list
 
     def _preprocess_scene_data(

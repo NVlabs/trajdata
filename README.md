@@ -89,6 +89,8 @@ for batch in dataloader:
 
 For a more comprehensive example, please see `examples/batch_example.py`.
 
+Pass a list of exact names as `scene_names` to restrict which scenes are indexed and have their trajectories cached. If a name matches scenes in several selected datasets, all of those scenes are included. Dataset tags and any scene description filter still apply. Map caching follows its existing settings.
+
 For more information on all of the possible `UnifiedDataset` constructor arguments, please see `src/trajdata/dataset.py`.
 
 ## Supported Datasets
