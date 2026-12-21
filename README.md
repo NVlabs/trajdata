@@ -37,6 +37,9 @@ pip install "trajdata[vod]"
 # All
 pip install "trajdata[nusc,lyft,waymo,interaction,vod]"
 ```
+
+For nuPlan, follow the [separate devkit installation instructions](./DATASETS.md#nuplan).
+
 Then, download the raw datasets (nuScenes, Lyft Level 5, View-of-Delft, ETH/UCY, etc.) in case you do not already have them. For more information about how to structure dataset folders/files, please see [`DATASETS.md`](./DATASETS.md).
 
 ### Package Developer Installation
