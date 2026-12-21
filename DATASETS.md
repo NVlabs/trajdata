@@ -28,7 +28,19 @@ It should look like this after downloading:
 **Note**: At a minimum, only the annotations need to be downloaded (not the raw radar/camera/lidar/etc data).
 
 ## nuPlan
-Nothing special needs to be done for the nuPlan dataset, simply download v1.1 as per [the instructions in the devkit documentation](https://nuplan-devkit.readthedocs.io/en/latest/dataset_setup.html).
+The nuPlan loader requires the official Motional devkit in the same Python environment as trajdata. The devkit is [tested with Python 3.9 on Ubuntu](https://nuplan-devkit.readthedocs.io/en/latest/installation.html#install-python).
+
+In a fresh Python 3.9 environment, install trajdata and the map reader dependencies, then install the devkit from its source checkout. The editable install gives trajdata access to the split definitions in the devkit source tree.
+
+```sh
+python -m pip install trajdata "numpy==1.23.4" aioboto3 boto3 pyogrio PyYAML rasterio requests retry
+git clone --branch nuplan-devkit-v1.2 --depth 1 https://github.com/motional/nuplan-devkit.git
+python -m pip install -e ./nuplan-devkit
+```
+
+Use a separate environment for the full devkit tools such as nuBoard. The full devkit environment pins Bokeh 2.4.3, and trajdata requires Bokeh 3.0.3 or later.
+
+Download dataset v1.1 by following the [dataset setup instructions](https://nuplan-devkit.readthedocs.io/en/latest/dataset_setup.html).
 
 It should look like this after downloading:
 ```
