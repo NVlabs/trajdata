@@ -75,7 +75,7 @@ def transform_to_frame(
         state (StateArray): state to transform in world coordinates
         frame_state (StateArray): state of frame in world coordinates
         rot_mat Optional[nd.array]: rotation matrix A such that c = A @ b returns coordinates in the new frame
-            if not given, it is computed frome frame_state
+            if not given, it is computed from frame_state
     """
     new_state = state.copy()
     attributes = state._format_dict.keys()
@@ -120,7 +120,7 @@ def transform_from_frame(
         state (StateArray): state to transform in world coordinates
         frame_state (StateArray): state of frame in world coordinates
         rot_mat Optional[nd.array]: rotation matrix A such that c = A @ b returns coordinates in the new frame
-            if not given, it is computed frome frame_state
+            if not given, it is computed from frame_state
     """
     new_state = state.copy()
     attributes = state._format_dict.keys()

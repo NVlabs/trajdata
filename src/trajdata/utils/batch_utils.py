@@ -115,13 +115,13 @@ def convert_to_agent_batch(
     pad_format: str = "outside",
 ) -> AgentBatch:
     """
-    Converts a SceneBatchElement into a AgentBatch consisting of
+    Converts a SceneBatchElement into an AgentBatch consisting of
     AgentBatchElements for all agents present at the given scene at the given
     time step.
 
     Args:
         scene_batch_element (SceneBatchElement): element to process
-        only_types (Optional[List[AgentType]], optional): AgentsTypes to consider. Defaults to None.
+        only_types (Optional[List[AgentType]], optional): AgentTypes to consider. Defaults to None.
         no_types (Optional[List[AgentType]], optional): AgentTypes to ignore. Defaults to None.
         agent_interaction_distances (_type_, optional): Distance threshold for interaction. Defaults to defaultdict(lambda: np.inf).
         incl_map (bool, optional): Whether to include map info. Defaults to False.
