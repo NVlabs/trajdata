@@ -109,9 +109,9 @@ class LaneCenterKDTree(MapElementKDTree):
     ) -> None:
         """
         Args:
-            vec_map: the VectorizedMap object to build the KDTree for
+            vec_map: the VectorMap object to build the KDTree for
             max_segment_len (float, optional): if specified, we will insert extra points into the KDTree
-                such that all polyline segments are shorter then max_segment_len.
+                such that all polyline segments are shorter than max_segment_len.
         """
         self.max_segment_len = max_segment_len
         super().__init__(vector_map)
