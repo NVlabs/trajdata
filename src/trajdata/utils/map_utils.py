@@ -29,7 +29,10 @@ def decompress_values(data: np.ndarray) -> np.ndarray:
 
 
 def compress_values(data: np.ndarray) -> np.ndarray:
-    return (np.diff(data, axis=0, prepend=0.0) * MM_PER_M).astype(np.int32)
+    # Round the coordinates before taking differences, so that the rounding errors
+    # do not add up along the polyline when decompress_values sums the deltas.
+    data_mm: np.ndarray = np.round(data.astype(np.float64) * MM_PER_M)
+    return np.diff(data_mm, axis=0, prepend=0.0).astype(np.int32)
 
 
 def get_polyline_headings(points: np.ndarray) -> np.ndarray:
